@@ -222,3 +222,19 @@ grant select, insert on table public.certificates to authenticated;
 grant select on table public.audit_log to authenticated;
 grant select, insert, update on table public.institutions to authenticated;
 grant select on table public.admins to authenticated;
+create function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.institutions (user_id, name, contact_email)
+  values (
+    new.id,
+    coalesce(nullif(trim(new.raw_user_meta_data ->> 'institution_name'), ''), 'Unnamed institution'),
+    new.email
+  );
+  return new;
+end;
+$$;
+
+create trigger on_auth_user_created
+after insert on auth.users
+for each row execute function public.handle_new_user();

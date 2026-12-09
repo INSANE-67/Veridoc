@@ -218,3 +218,7 @@ grant execute on function public.is_approved_institution(uuid) to authenticated;
 grant execute on function public.revoke_certificate(uuid, text) to authenticated;
 grant execute on function public.verify_certificate(text) to anon, authenticated;
 grant execute on function public.verify_hash(text) to anon, authenticated;
+grant select, insert on table public.certificates to authenticated;
+grant select on table public.audit_log to authenticated;
+grant select, insert, update on table public.institutions to authenticated;
+grant select on table public.admins to authenticated;

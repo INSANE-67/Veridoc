@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { PDFDocument } from "pdf-lib";
 import { sha256Hex } from "@/lib/certificates/hash";
+import { checkRequestRateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 const MAX_VERIFY_PDF_BYTES = 2 * 1024 * 1024;
+const MAX_CONTENT_LENGTH_BYTES = 2_150_000;
 const CERTIFICATE_CODE_REGEX = /^VD-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{10}$/;
 
 type RpcCertificateRow = {
@@ -67,6 +69,31 @@ async function extractEmbeddedCode(bytes: Uint8Array): Promise<string | null> {
 
 export async function POST(request: Request) {
   try {
+    const rateLimit = checkRequestRateLimit(request.headers);
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        {
+          error:
+            "Too many verification attempts. Please wait a minute and try again.",
+        },
+        { status: 429 }
+      );
+    }
+
+    const contentLengthHeader = request.headers.get("content-length");
+    if (contentLengthHeader !== null) {
+      const contentLength = Number(contentLengthHeader);
+      if (
+        Number.isFinite(contentLength) &&
+        contentLength > MAX_CONTENT_LENGTH_BYTES
+      ) {
+        return NextResponse.json(
+          { error: "File is too large. Maximum allowed size is 2 MB." },
+          { status: 413 }
+        );
+      }
+    }
+
     let formData: FormData;
     try {
       formData = await request.formData();

@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { connection } from "next/server";
 import { AlertTriangle } from "lucide-react";
+import { checkRequestRateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,6 +36,7 @@ type VerifyCertificateRow = PublicCertificateInfo & {
 
 type VerificationLookupState =
   | { kind: "idle" }
+  | { kind: "rate_limited" }
   | { kind: "invalid_format" }
   | { kind: "error" }
   | { kind: "not_found" }
@@ -126,7 +129,15 @@ async function VerifyContent({ searchParams }: VerifyPageProps) {
   const resolved = await searchParams;
   const rawCode = extractCodeParam(resolved.code);
   const normalizedCode = rawCode ? rawCode.trim().toUpperCase() : "";
-  const lookup = await lookupCertificate(normalizedCode);
+
+  let lookup: VerificationLookupState = { kind: "idle" };
+  if (normalizedCode) {
+    const headerStore = await headers();
+    const rateLimit = checkRequestRateLimit(headerStore);
+    lookup = rateLimit.allowed
+      ? await lookupCertificate(normalizedCode)
+      : { kind: "rate_limited" };
+  }
 
   return (
     <section aria-labelledby="verify-id-heading" className="flex flex-col gap-6">
@@ -159,6 +170,22 @@ async function VerifyContent({ searchParams }: VerifyPageProps) {
           </form>
         </CardContent>
       </Card>
+
+      {lookup.kind === "rate_limited" ? (
+        <Card className="border-destructive/40 bg-destructive/5">
+          <CardHeader>
+            <CardTitle className="text-destructive">
+              Too many attempts
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p role="alert" className="text-sm text-destructive">
+              Too many verification attempts. Please wait a minute and try
+              again.
+            </p>
+          </CardContent>
+        </Card>
+      ) : null}
 
       {lookup.kind === "invalid_format" ? (
         <Card className="border-amber-300 bg-amber-50/70 dark:border-amber-800 dark:bg-amber-950/30">

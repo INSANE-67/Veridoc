@@ -234,7 +234,7 @@ async function VerifyContent({ searchParams }: VerifyPageProps) {
 
 export default function VerifyPage({ searchParams }: VerifyPageProps) {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col gap-8 p-6">
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6">
       <Suspense
         fallback={
           <Card>

@@ -130,9 +130,17 @@ export default async function DashboardPage() {
               {statusInfo?.description}
             </p>
             {institution.status === "approved" ? (
-              <Link href="/dashboard/issue" className={buttonVariants()}>
-                Upload certificate CSV
-              </Link>
+              <div className="flex flex-wrap gap-3">
+                <Link href="/dashboard/issue" className={buttonVariants()}>
+                  Upload certificate CSV
+                </Link>
+                <Link
+                  href="/dashboard/certificates"
+                  className={buttonVariants({ variant: "outline" })}
+                >
+                  Certificates
+                </Link>
+              </div>
             ) : null}
           </CardContent>
         </Card>

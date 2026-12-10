@@ -64,6 +64,16 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
+  const { data: adminRow } = await supabase
+    .from("admins")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle<{ user_id: string }>();
+
+  if (adminRow) {
+    redirect("/admin");
+  }
+
   const { data: institution, error: institutionError } = await supabase
     .from("institutions")
     .select("name, status")

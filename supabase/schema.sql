@@ -257,3 +257,22 @@ create policy certificate_pdfs_select on storage.objects
     bucket_id = 'certificate-pdfs'
     and public.owns_institution(((storage.foldername(name))[1])::uuid)
   );
+  alter table public.certificates
+  add column recipient_ref text not null check (char_length(recipient_ref) between 1 and 50);
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('certificate-pdfs', 'certificate-pdfs', false, 2097152, array['application/pdf']);
+
+create policy certificate_pdfs_insert on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'certificate-pdfs'
+    and public.is_approved_institution(((storage.foldername(name))[1])::uuid)
+  );
+
+create policy certificate_pdfs_select on storage.objects
+  for select to authenticated
+  using (
+    bucket_id = 'certificate-pdfs'
+    and public.owns_institution(((storage.foldername(name))[1])::uuid)
+  );

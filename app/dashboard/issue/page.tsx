@@ -13,6 +13,7 @@ import {
 import { CsvUploader } from "./csv-uploader";
 
 export const instant = false;
+export const maxDuration = 60;
 
 type AdminRow = {
   user_id: string;

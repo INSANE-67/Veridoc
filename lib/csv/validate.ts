@@ -37,6 +37,7 @@ export type CsvValidationResult =
     };
 
 const ISO_DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
+const LATIN1_PRINTABLE_REGEX = /^[\u0020-\u007E\u00A0-\u00FF]+$/;
 
 function getLocalTodayIso(): string {
   const now = new Date();
@@ -161,6 +162,14 @@ export function validateCsvRows(
         message: "must be between 2 and 150 characters.",
       });
       rowHasError = true;
+    } else if (!LATIN1_PRINTABLE_REGEX.test(name)) {
+      rowErrors.push({
+        row: rowNumber,
+        column: "name",
+        message:
+          "contains characters that cannot be printed on the certificate, use English letters.",
+      });
+      rowHasError = true;
     }
 
     if (rollNumber.length < 1 || rollNumber.length > 50) {
@@ -170,6 +179,14 @@ export function validateCsvRows(
         message: "must be between 1 and 50 characters.",
       });
       rowHasError = true;
+    } else if (!LATIN1_PRINTABLE_REGEX.test(rollNumber)) {
+      rowErrors.push({
+        row: rowNumber,
+        column: "roll_number",
+        message:
+          "contains characters that cannot be printed on the certificate, use English letters.",
+      });
+      rowHasError = true;
     }
 
     if (courseTitle.length < 2 || courseTitle.length > 200) {
@@ -177,6 +194,14 @@ export function validateCsvRows(
         row: rowNumber,
         column: "course_title",
         message: "must be between 2 and 200 characters.",
+      });
+      rowHasError = true;
+    } else if (!LATIN1_PRINTABLE_REGEX.test(courseTitle)) {
+      rowErrors.push({
+        row: rowNumber,
+        column: "course_title",
+        message:
+          "contains characters that cannot be printed on the certificate, use English letters.",
       });
       rowHasError = true;
     }

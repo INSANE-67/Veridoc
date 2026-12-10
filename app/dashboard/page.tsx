@@ -140,6 +140,12 @@ export default async function DashboardPage() {
                 >
                   Certificates
                 </Link>
+                <Link
+                  href="/dashboard/audit"
+                  className={buttonVariants({ variant: "outline" })}
+                >
+                  Audit log
+                </Link>
               </div>
             ) : null}
           </CardContent>

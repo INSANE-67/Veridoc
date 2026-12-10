@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { formatIssueDate } from "@/app/(public)/verify/verification-result-cards";
 import { SignOutButton } from "@/app/dashboard/sign-out-button";
-import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -13,16 +11,11 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { createClient } from "@/lib/supabase/server";
-import { DownloadPdfButton } from "./download-pdf-button";
+import {
+  CertificatesTable,
+  type CertificateTableItem,
+} from "./certificates-table";
 
 export const instant = false;
 
@@ -44,17 +37,6 @@ type InstitutionRow = {
   id: string;
   name: string;
   status: string;
-};
-
-type CertificateListItem = {
-  id: string;
-  certificate_code: string;
-  recipient_name: string;
-  recipient_ref: string;
-  title: string;
-  issue_date: string;
-  status: string;
-  created_at: string;
 };
 
 type StatusFilter = "all" | "valid" | "revoked";
@@ -263,7 +245,7 @@ export default async function CertificatesPage({
     data: certificates,
     count,
     error: certificatesError,
-  } = await query.range(from, to).returns<CertificateListItem[]>();
+  } = await query.range(from, to).returns<CertificateTableItem[]>();
 
   const hasActiveFilter = sanitizedQ.length > 0 || statusFilter !== "all";
   const rows = certificates ?? [];
@@ -383,52 +365,10 @@ export default async function CertificatesPage({
             </div>
           ) : (
             <div className="flex flex-col gap-4">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Certificate ID</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Roll number</TableHead>
-                    <TableHead>Course title</TableHead>
-                    <TableHead>Issue date</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">PDF</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((cert) => (
-                    <TableRow key={cert.id}>
-                      <TableCell className="font-mono font-medium">
-                        {cert.certificate_code}
-                      </TableCell>
-                      <TableCell>{cert.recipient_name}</TableCell>
-                      <TableCell className="font-mono">
-                        {cert.recipient_ref}
-                      </TableCell>
-                      <TableCell>{cert.title}</TableCell>
-                      <TableCell>{formatIssueDate(cert.issue_date)}</TableCell>
-                      <TableCell>
-                        {cert.status === "valid" ? (
-                          <Badge
-                            variant="outline"
-                            className="border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200"
-                          >
-                            Valid
-                          </Badge>
-                        ) : (
-                          <Badge variant="destructive">Revoked</Badge>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <DownloadPdfButton
-                          institutionId={institution.id}
-                          certificateCode={cert.certificate_code}
-                        />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <CertificatesTable
+                institutionId={institution.id}
+                certificates={rows}
+              />
 
               <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
                 <p className="text-sm text-muted-foreground">

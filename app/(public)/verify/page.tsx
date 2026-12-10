@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { CheckCircle2, AlertTriangle, XCircle } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,34 +13,21 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PdfVerifier } from "./pdf-verifier";
+import {
+  NotFoundCertificateCard,
+  RevokedCertificateCard,
+  ValidCertificateCard,
+  type PublicCertificateInfo,
+} from "./verification-result-cards";
 
 const CERTIFICATE_CODE_REGEX = /^VD-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{10}$/;
-
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-] as const;
 
 type VerifyPageProps = {
   searchParams: Promise<{ code?: string | string[] }>;
 };
 
-type VerifyCertificateRow = {
-  certificate_code: string;
-  recipient_name: string;
-  title: string;
-  issue_date: string;
-  institution_name: string;
+type VerifyCertificateRow = PublicCertificateInfo & {
   status: string;
   file_hash: string;
 };
@@ -50,8 +37,8 @@ type VerificationLookupState =
   | { kind: "invalid_format" }
   | { kind: "error" }
   | { kind: "not_found" }
-  | { kind: "valid"; certificate: VerifyCertificateRow }
-  | { kind: "revoked"; certificate: VerifyCertificateRow };
+  | { kind: "valid"; certificate: PublicCertificateInfo }
+  | { kind: "revoked"; certificate: PublicCertificateInfo };
 
 function extractCodeParam(
   value: string | string[] | undefined
@@ -63,21 +50,6 @@ function extractCodeParam(
     return value[0];
   }
   return undefined;
-}
-
-function formatIssueDate(isoDate: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
-  if (!match) {
-    return isoDate;
-  }
-  const year = match[1];
-  const monthIndex = Number(match[2]) - 1;
-  const day = Number(match[3]);
-  const monthName = MONTHS[monthIndex];
-  if (!monthName || Number.isNaN(day)) {
-    return isoDate;
-  }
-  return `${day} ${monthName} ${year}`;
 }
 
 export async function generateMetadata({
@@ -126,12 +98,20 @@ async function lookupCertificate(
       return { kind: "not_found" };
     }
 
-    const certificate = rows[0];
-    if (certificate.status === "valid") {
+    const row = rows[0];
+    const certificate: PublicCertificateInfo = {
+      certificate_code: row.certificate_code,
+      recipient_name: row.recipient_name,
+      title: row.title,
+      issue_date: row.issue_date,
+      institution_name: row.institution_name,
+    };
+
+    if (row.status === "valid") {
       return { kind: "valid", certificate };
     }
 
-    if (certificate.status === "revoked") {
+    if (row.status === "revoked") {
       return { kind: "revoked", certificate };
     }
 
@@ -139,50 +119,6 @@ async function lookupCertificate(
   } catch {
     return { kind: "error" };
   }
-}
-
-function CertificateDetails({
-  certificate,
-  tone,
-}: {
-  certificate: VerifyCertificateRow;
-  tone: "valid" | "revoked";
-}) {
-  const labelClass =
-    tone === "valid"
-      ? "text-emerald-800/80 dark:text-emerald-300/80"
-      : "text-red-800/80 dark:text-red-300/80";
-  const valueClass =
-    tone === "valid"
-      ? "font-medium text-emerald-950 dark:text-emerald-100"
-      : "font-medium text-red-950 dark:text-red-100";
-
-  return (
-    <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-      <div>
-        <dt className={labelClass}>Recipient</dt>
-        <dd className={valueClass}>{certificate.recipient_name}</dd>
-      </div>
-      <div>
-        <dt className={labelClass}>Course or title</dt>
-        <dd className={valueClass}>{certificate.title}</dd>
-      </div>
-      <div>
-        <dt className={labelClass}>Issue date</dt>
-        <dd className={valueClass}>{formatIssueDate(certificate.issue_date)}</dd>
-      </div>
-      <div>
-        <dt className={labelClass}>Issuing institution</dt>
-        <dd className={valueClass}>{certificate.institution_name}</dd>
-      </div>
-      <div className="sm:col-span-2">
-        <dt className={labelClass}>Certificate ID</dt>
-        <dd className={`font-mono ${valueClass}`}>
-          {certificate.certificate_code}
-        </dd>
-      </div>
-    </dl>
-  );
 }
 
 async function VerifyContent({ searchParams }: VerifyPageProps) {
@@ -193,11 +129,11 @@ async function VerifyContent({ searchParams }: VerifyPageProps) {
   const lookup = await lookupCertificate(normalizedCode);
 
   return (
-    <>
+    <section aria-labelledby="verify-id-heading" className="flex flex-col gap-6">
       <Card>
         <CardHeader>
           <CardTitle>
-            <h1>Verify a certificate</h1>
+            <h1 id="verify-id-heading">Verify a certificate</h1>
           </CardTitle>
           <CardDescription>
             Enter a Veridoc certificate ID to confirm whether it was issued by a
@@ -256,66 +192,22 @@ async function VerifyContent({ searchParams }: VerifyPageProps) {
         </Card>
       ) : null}
 
-      {lookup.kind === "not_found" ? (
-        <Card className="border-amber-300 bg-amber-50/70 dark:border-amber-800 dark:bg-amber-950/30">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-amber-900 dark:text-amber-200">
-              <AlertTriangle className="size-5 shrink-0" />
-              <span>Certificate not found</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-amber-900 dark:text-amber-200">
-              No certificate with this ID exists. Check the certificate ID and
-              try again.
-            </p>
-          </CardContent>
-        </Card>
-      ) : null}
+      {lookup.kind === "not_found" ? <NotFoundCertificateCard /> : null}
 
       {lookup.kind === "valid" ? (
-        <Card className="border-emerald-300 bg-emerald-50/70 dark:border-emerald-800 dark:bg-emerald-950/30">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-emerald-900 dark:text-emerald-200">
-              <CheckCircle2 className="size-5 shrink-0" />
-              <span>Valid certificate</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <CertificateDetails
-              certificate={lookup.certificate}
-              tone="valid"
-            />
-          </CardContent>
-        </Card>
+        <ValidCertificateCard certificate={lookup.certificate} />
       ) : null}
 
       {lookup.kind === "revoked" ? (
-        <Card className="border-red-300 bg-red-50/70 dark:border-red-800 dark:bg-red-950/30">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-red-900 dark:text-red-200">
-              <XCircle className="size-5 shrink-0" />
-              <span>Certificate revoked</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <p className="text-sm text-red-900 dark:text-red-200">
-              The issuing institution has cancelled this certificate.
-            </p>
-            <CertificateDetails
-              certificate={lookup.certificate}
-              tone="revoked"
-            />
-          </CardContent>
-        </Card>
+        <RevokedCertificateCard certificate={lookup.certificate} />
       ) : null}
-    </>
+    </section>
   );
 }
 
 export default function VerifyPage({ searchParams }: VerifyPageProps) {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col gap-6 p-6">
+    <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col gap-8 p-6">
       <Suspense
         fallback={
           <Card>
@@ -332,6 +224,10 @@ export default function VerifyPage({ searchParams }: VerifyPageProps) {
       >
         <VerifyContent searchParams={searchParams} />
       </Suspense>
+
+      <div className="border-t border-border pt-8">
+        <PdfVerifier />
+      </div>
     </main>
   );
 }

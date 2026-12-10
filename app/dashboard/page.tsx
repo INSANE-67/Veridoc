@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -117,7 +119,7 @@ export default async function DashboardPage() {
               Status: {statusInfo?.title}
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-col items-start gap-4">
             <p
               className={
                 statusInfo?.isError
@@ -127,6 +129,11 @@ export default async function DashboardPage() {
             >
               {statusInfo?.description}
             </p>
+            {institution.status === "approved" ? (
+              <Link href="/dashboard/issue" className={buttonVariants()}>
+                Upload certificate CSV
+              </Link>
+            ) : null}
           </CardContent>
         </Card>
       )}

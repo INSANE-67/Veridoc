@@ -111,46 +111,51 @@ export function CertificatesTable({
         </p>
       ) : null}
 
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Certificate ID</TableHead>
-            <TableHead>Name</TableHead>
-            <TableHead>Roll number</TableHead>
-            <TableHead>Course title</TableHead>
-            <TableHead>Issue date</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {certificates.map((cert) => {
-            const isConfirming = confirmingId === cert.id;
-            return (
-              <Fragment key={cert.id}>
-                <TableRow>
-                  <TableCell className="font-mono font-medium">
-                    {cert.certificate_code}
-                  </TableCell>
-                  <TableCell>{cert.recipient_name}</TableCell>
-                  <TableCell className="font-mono">
-                    {cert.recipient_ref}
-                  </TableCell>
-                  <TableCell>{cert.title}</TableCell>
-                  <TableCell>{formatIssueDate(cert.issue_date)}</TableCell>
-                  <TableCell>
-                    {cert.status === "valid" ? (
-                      <Badge
-                        variant="outline"
-                        className="border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200"
-                      >
-                        Valid
-                      </Badge>
-                    ) : (
-                      <Badge variant="destructive">Revoked</Badge>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right">
+      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <Table>
+          <TableHeader className="bg-slate-50/70">
+            <TableRow className="border-slate-200">
+              <TableHead className="px-4 py-3">Certificate ID</TableHead>
+              <TableHead className="px-4 py-3">Name</TableHead>
+              <TableHead className="px-4 py-3">Roll number</TableHead>
+              <TableHead className="px-4 py-3">Course title</TableHead>
+              <TableHead className="px-4 py-3">Issue date</TableHead>
+              <TableHead className="px-4 py-3">Status</TableHead>
+              <TableHead className="px-4 py-3 text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {certificates.map((cert) => {
+              const isConfirming = confirmingId === cert.id;
+              return (
+                <Fragment key={cert.id}>
+                  <TableRow className="border-slate-200">
+                    <TableCell className="px-4 py-3 font-mono font-medium">
+                      {cert.certificate_code}
+                    </TableCell>
+                    <TableCell className="px-4 py-3">
+                      {cert.recipient_name}
+                    </TableCell>
+                    <TableCell className="px-4 py-3 font-mono">
+                      {cert.recipient_ref}
+                    </TableCell>
+                    <TableCell className="px-4 py-3">{cert.title}</TableCell>
+                    <TableCell className="px-4 py-3">
+                      {formatIssueDate(cert.issue_date)}
+                    </TableCell>
+                    <TableCell className="px-4 py-3">
+                      {cert.status === "valid" ? (
+                        <Badge
+                          variant="outline"
+                          className="border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200"
+                        >
+                          Valid
+                        </Badge>
+                      ) : (
+                        <Badge variant="destructive">Revoked</Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-right">
                     <div className="flex items-start justify-end gap-2">
                       <DownloadPdfButton
                         institutionId={institutionId}
@@ -243,8 +248,9 @@ export function CertificatesTable({
               </Fragment>
             );
           })}
-        </TableBody>
-      </Table>
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }

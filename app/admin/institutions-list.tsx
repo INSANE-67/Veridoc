@@ -113,7 +113,7 @@ export function InstitutionsList({
 
   if (institutions.length === 0) {
     return (
-      <Card>
+      <Card className="border-slate-200 bg-white">
         <CardHeader>
           <CardTitle>Institutions</CardTitle>
           <CardDescription>
@@ -130,7 +130,7 @@ export function InstitutionsList({
   }
 
   return (
-    <Card>
+    <Card className="border-slate-200 bg-white">
       <CardHeader>
         <CardTitle>Institutions</CardTitle>
         <CardDescription>
@@ -151,36 +151,39 @@ export function InstitutionsList({
           </p>
         ) : null}
 
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Institution</TableHead>
-              <TableHead>Contact email</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Signup date</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {institutions.map((institution) => {
-              const isRowBusy = pendingAction?.id === institution.id;
-              const isAnyBusy = pendingAction !== null;
+        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+          <Table>
+            <TableHeader className="bg-slate-50/70">
+              <TableRow className="border-slate-200">
+                <TableHead className="px-4 py-3">Institution</TableHead>
+                <TableHead className="px-4 py-3">Contact email</TableHead>
+                <TableHead className="px-4 py-3">Status</TableHead>
+                <TableHead className="px-4 py-3">Signup date</TableHead>
+                <TableHead className="px-4 py-3 text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {institutions.map((institution) => {
+                const isRowBusy = pendingAction?.id === institution.id;
+                const isAnyBusy = pendingAction !== null;
 
-              return (
-                <TableRow key={institution.id}>
-                  <TableCell className="font-medium">
-                    {institution.name}
-                  </TableCell>
-                  <TableCell>{institution.contact_email}</TableCell>
-                  <TableCell>
-                    <Badge variant={getStatusBadgeVariant(institution.status)}>
-                      {formatStatusLabel(institution.status)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    {formatIndianDate(institution.created_at)}
-                  </TableCell>
-                  <TableCell className="text-right">
+                return (
+                  <TableRow key={institution.id} className="border-slate-200">
+                    <TableCell className="px-4 py-3 font-medium">
+                      {institution.name}
+                    </TableCell>
+                    <TableCell className="px-4 py-3">
+                      {institution.contact_email}
+                    </TableCell>
+                    <TableCell className="px-4 py-3">
+                      <Badge variant={getStatusBadgeVariant(institution.status)}>
+                        {formatStatusLabel(institution.status)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="px-4 py-3">
+                      {formatIndianDate(institution.created_at)}
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-2">
                       {institution.status === "pending" ? (
                         <>
@@ -251,8 +254,9 @@ export function InstitutionsList({
                 </TableRow>
               );
             })}
-          </TableBody>
-        </Table>
+            </TableBody>
+          </Table>
+        </div>
       </CardContent>
     </Card>
   );

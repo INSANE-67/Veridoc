@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SignOutButton } from "@/app/dashboard/sign-out-button";
+import { DashboardShell } from "@/components/dashboard-shell";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -170,21 +170,24 @@ export default async function AuditPage({ searchParams }: AuditPageProps) {
 
   if (institutionError || !institution) {
     return (
-      <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 p-6">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              Back to dashboard
-            </Link>
-            <h1 className="text-2xl font-semibold">Audit Log</h1>
-          </div>
-          <SignOutButton />
+      <DashboardShell>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            Audit Log
+          </h1>
+          <Link
+            href="/dashboard"
+            className={buttonVariants({
+              variant: "outline",
+              size: "sm",
+              className: "border-slate-200",
+            })}
+          >
+            Back to dashboard
+          </Link>
         </div>
 
-        <Card>
+        <Card className="border-slate-200 bg-white">
           <CardHeader>
             <CardTitle>Institution Profile Unavailable</CardTitle>
             <CardDescription>
@@ -203,27 +206,30 @@ export default async function AuditPage({ searchParams }: AuditPageProps) {
             </Link>
           </CardContent>
         </Card>
-      </main>
+      </DashboardShell>
     );
   }
 
   if (institution.status !== "approved") {
     return (
-      <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 p-6">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              Back to dashboard
-            </Link>
-            <h1 className="text-2xl font-semibold">Audit Log</h1>
-          </div>
-          <SignOutButton />
+      <DashboardShell institutionName={institution.name} isApproved={false}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            Audit Log
+          </h1>
+          <Link
+            href="/dashboard"
+            className={buttonVariants({
+              variant: "outline",
+              size: "sm",
+              className: "border-slate-200",
+            })}
+          >
+            Back to dashboard
+          </Link>
         </div>
 
-        <Card>
+        <Card className="border-slate-200 bg-white">
           <CardHeader>
             <CardTitle>{institution.name}</CardTitle>
             <CardDescription>Approval required</CardDescription>
@@ -242,7 +248,7 @@ export default async function AuditPage({ searchParams }: AuditPageProps) {
             </Link>
           </CardContent>
         </Card>
-      </main>
+      </DashboardShell>
     );
   }
 
@@ -274,21 +280,24 @@ export default async function AuditPage({ searchParams }: AuditPageProps) {
   const hasNext = from + rows.length < totalCount;
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 p-6">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/dashboard"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            Back to dashboard
-          </Link>
-          <h1 className="text-2xl font-semibold">Audit Log</h1>
-        </div>
-        <SignOutButton />
+    <DashboardShell institutionName={institution.name} isApproved>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          Audit Log
+        </h1>
+        <Link
+          href="/dashboard"
+          className={buttonVariants({
+            variant: "outline",
+            size: "sm",
+            className: "border-slate-200",
+          })}
+        >
+          Back to dashboard
+        </Link>
       </div>
 
-      <Card>
+      <Card className="border-slate-200 bg-white">
         <CardHeader>
           <CardTitle>{institution.name}</CardTitle>
           <CardDescription>
@@ -316,44 +325,48 @@ export default async function AuditPage({ searchParams }: AuditPageProps) {
             </div>
           ) : (
             <div className="flex flex-col gap-4">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Date &amp; time</TableHead>
-                    <TableHead>Action</TableHead>
-                    <TableHead>Certificate ID</TableHead>
-                    <TableHead>Recipient</TableHead>
-                    <TableHead>Reason</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((entry) => {
-                    const cert = extractRelatedCertificate(entry.certificates);
-                    const reason = extractRevokeReason(
-                      entry.action,
-                      entry.details
-                    );
+              <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                <Table>
+                  <TableHeader className="bg-slate-50/70">
+                    <TableRow className="border-slate-200">
+                      <TableHead className="px-4 py-3">Date &amp; time</TableHead>
+                      <TableHead className="px-4 py-3">Action</TableHead>
+                      <TableHead className="px-4 py-3">Certificate ID</TableHead>
+                      <TableHead className="px-4 py-3">Recipient</TableHead>
+                      <TableHead className="px-4 py-3">Reason</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {rows.map((entry) => {
+                      const cert = extractRelatedCertificate(entry.certificates);
+                      const reason = extractRevokeReason(
+                        entry.action,
+                        entry.details
+                      );
 
-                    return (
-                      <TableRow key={entry.id}>
-                        <TableCell>
-                          {formatIndianDateTime(entry.created_at)}
-                        </TableCell>
-                        <TableCell className="font-medium">
-                          {formatActionLabel(entry.action)}
-                        </TableCell>
-                        <TableCell className="font-mono">
-                          {cert?.certificate_code ?? "—"}
-                        </TableCell>
-                        <TableCell>{cert?.recipient_name ?? "—"}</TableCell>
-                        <TableCell className="whitespace-normal">
-                          {reason ?? "—"}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
+                      return (
+                        <TableRow key={entry.id} className="border-slate-200">
+                          <TableCell className="px-4 py-3">
+                            {formatIndianDateTime(entry.created_at)}
+                          </TableCell>
+                          <TableCell className="px-4 py-3 font-medium">
+                            {formatActionLabel(entry.action)}
+                          </TableCell>
+                          <TableCell className="px-4 py-3 font-mono">
+                            {cert?.certificate_code ?? "—"}
+                          </TableCell>
+                          <TableCell className="px-4 py-3">
+                            {cert?.recipient_name ?? "—"}
+                          </TableCell>
+                          <TableCell className="px-4 py-3 whitespace-normal">
+                            {reason ?? "—"}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
 
               <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
                 <p className="text-sm text-muted-foreground">
@@ -388,6 +401,6 @@ export default async function AuditPage({ searchParams }: AuditPageProps) {
           )}
         </CardContent>
       </Card>
-    </main>
+    </DashboardShell>
   );
 }

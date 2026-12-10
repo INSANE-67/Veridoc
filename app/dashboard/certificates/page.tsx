@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SignOutButton } from "@/app/dashboard/sign-out-button";
+import { DashboardShell } from "@/components/dashboard-shell";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -134,21 +134,24 @@ export default async function CertificatesPage({
 
   if (institutionError || !institution) {
     return (
-      <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 p-6">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              Back to dashboard
-            </Link>
-            <h1 className="text-2xl font-semibold">Certificates</h1>
-          </div>
-          <SignOutButton />
+      <DashboardShell>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            Certificates
+          </h1>
+          <Link
+            href="/dashboard"
+            className={buttonVariants({
+              variant: "outline",
+              size: "sm",
+              className: "border-slate-200",
+            })}
+          >
+            Back to dashboard
+          </Link>
         </div>
 
-        <Card>
+        <Card className="border-slate-200 bg-white">
           <CardHeader>
             <CardTitle>Institution Profile Unavailable</CardTitle>
             <CardDescription>
@@ -167,27 +170,30 @@ export default async function CertificatesPage({
             </Link>
           </CardContent>
         </Card>
-      </main>
+      </DashboardShell>
     );
   }
 
   if (institution.status !== "approved") {
     return (
-      <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 p-6">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              Back to dashboard
-            </Link>
-            <h1 className="text-2xl font-semibold">Certificates</h1>
-          </div>
-          <SignOutButton />
+      <DashboardShell institutionName={institution.name} isApproved={false}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            Certificates
+          </h1>
+          <Link
+            href="/dashboard"
+            className={buttonVariants({
+              variant: "outline",
+              size: "sm",
+              className: "border-slate-200",
+            })}
+          >
+            Back to dashboard
+          </Link>
         </div>
 
-        <Card>
+        <Card className="border-slate-200 bg-white">
           <CardHeader>
             <CardTitle>{institution.name}</CardTitle>
             <CardDescription>Approval required</CardDescription>
@@ -206,7 +212,7 @@ export default async function CertificatesPage({
             </Link>
           </CardContent>
         </Card>
-      </main>
+      </DashboardShell>
     );
   }
 
@@ -256,21 +262,24 @@ export default async function CertificatesPage({
   const hasNext = from + rows.length < totalCount;
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 p-6">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/dashboard"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            Back to dashboard
-          </Link>
-          <h1 className="text-2xl font-semibold">Certificates</h1>
-        </div>
-        <SignOutButton />
+    <DashboardShell institutionName={institution.name} isApproved>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          Certificates
+        </h1>
+        <Link
+          href="/dashboard"
+          className={buttonVariants({
+            variant: "outline",
+            size: "sm",
+            className: "border-slate-200",
+          })}
+        >
+          Back to dashboard
+        </Link>
       </div>
 
-      <Card>
+      <Card className="border-slate-200 bg-white">
         <CardHeader>
           <CardTitle>{institution.name}</CardTitle>
           <CardDescription>
@@ -411,6 +420,6 @@ export default async function CertificatesPage({
           )}
         </CardContent>
       </Card>
-    </main>
+    </DashboardShell>
   );
 }
